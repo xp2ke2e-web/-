@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'photo-buddy-pwa-v1';
+var CACHE_VERSION = 'photo-buddy-pwa-v2';
 var APP_SHELL = [
   './',
   './index.html',
@@ -43,19 +43,19 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) { return; }
 
+  // 네트워크 우선(최신 배포 반영) + 오프라인 시 캐시 폴백
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (cached) {
-      if (cached) { return cached; }
-
-      return fetch(req).then(function (res) {
-        if (res && res.ok && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(CACHE_VERSION).then(function (cache) {
-            cache.put(req, copy);
-          });
-        }
-        return res;
-      }).catch(function () {
+    fetch(req).then(function (res) {
+      if (res && res.ok && res.type === 'basic') {
+        var copy = res.clone();
+        caches.open(CACHE_VERSION).then(function (cache) {
+          cache.put(req, copy);
+        });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+        if (cached) { return cached; }
         if (req.mode === 'navigate') {
           return caches.match('./index.html');
         }
