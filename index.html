@@ -2673,7 +2673,7 @@ noscript{position:fixed; inset:0; z-index:200; background:#09090b; color:#fff; d
   function updateZoomBadge() {
     var rec = (state.aiActive && state.ai) ? state.ai.zoom : null;
     var cur = getZoom();
-    if (rec && rec.need) {
+    if (rec && rec.need && cur < rec.target - 0.05) {
       zoomBadge.hidden = false;
       zoomBadge.classList.add('rec');
       zoomBadge.textContent = fmtZoom(rec.target) + ' 추천 · 탭';
